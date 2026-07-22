@@ -19,6 +19,8 @@
 
 > Blue badges track stable graduated packages live from npm; yellow badges track `@lit-labs` packages this skill knowingly depends on — if a labs badge's major version jumps, trigger the [maintenance playbook](#keeping-the-skill-updated).
 
+**Proof:** [**lit-web-apps-examples**](https://github.com/mikezupper/lit-web-apps-examples) — five working apps built *with* this skill (SSG docs site, kanban, real-time dashboard, SSG+SSR+CSR storefront, design system; 74 passing tests). Building them hardened the skill: every correction they surfaced is committed here.
+
 ---
 
 ## Motivation
