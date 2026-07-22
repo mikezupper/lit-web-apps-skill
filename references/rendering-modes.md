@@ -21,7 +21,7 @@ export interface PageMeta {
 
 // Script-safe JSON: '</script>' inside data must not break out of the data block (see security.md)
 const safeJson = (data: unknown) =>
-  JSON.stringify(data).replace(/</g, '\\u003c').replace(/ /g, '\\u2028').replace(/ /g, '\\u2029');
+  JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 export const document = (meta: PageMeta, body: TemplateResult, data: unknown) => html`
   <!doctype html>

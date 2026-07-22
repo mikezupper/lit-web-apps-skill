@@ -29,7 +29,7 @@ Any remaining `innerHTML`-style sink in app code then fails loudly unless it goe
 
 ```ts
 const safeJson = (data: unknown) =>
-  JSON.stringify(data).replace(/</g, '\\u003c').replace(/ /g, '\\u2028').replace(/ /g, '\\u2029');
+  JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 ```
 
 `document.ts` uses this for `__DATA__` (see rendering-modes.md). The client's `JSON.parse` is unaffected.
