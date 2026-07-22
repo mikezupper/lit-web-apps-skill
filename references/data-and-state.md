@@ -43,8 +43,23 @@ render() { return signalHtml`<span>${count}</span>`; }
 
 Default to **SignalWatcher** — Lit already updates only changed bindings, so `watch()` is a targeted optimization for hot paths, not a default.
 
+Driving **imperative work** (canvas, charts, third-party widgets) from signals: there is no `effect()` export — use the polyfill's watcher primitive, batched through rAF:
+
+```ts
+import { Signal } from '@lit-labs/signals';   // re-exports ALL of signal-polyfill
+
+export function subscribe(signals: Signal.State<any>[] | Signal.Computed<any>[], onChange: () => void) {
+  const watcher = new Signal.subtle.Watcher(() => {
+    queueMicrotask(() => { watcher.watch(); onChange(); });  // re-arm, then react
+  });
+  const probes = signals.map((s) => new Signal.Computed(() => s.get()));
+  probes.forEach((p) => { watcher.watch(p); p.get(); });
+  return () => probes.forEach((p) => watcher.unwatch(p));
+}
+```
+
 Gotchas:
-- Exactly one `signal-polyfill` copy in the graph (`npm ls signal-polyfill`; `npm dedupe`). Duplicates silently partition reactivity.
+- Exactly one `signal-polyfill` copy in the graph (`npm ls signal-polyfill`; `npm dedupe`). Duplicates silently partition reactivity. Note `@lit-labs/signals` **re-exports all of signal-polyfill** (`Signal` included) — never add a direct `signal-polyfill` dependency; import everything from `@lit-labs/signals`.
 - SSR: signals read fine during server render (current value). Initialize signal state from serialized route data **before** hydration so server and client renders match.
 - Labs status: pin the minor version; the API tracks the TC39 proposal.
 

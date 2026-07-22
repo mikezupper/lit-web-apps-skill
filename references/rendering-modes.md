@@ -12,6 +12,7 @@ Normal Lit templates can't render `<!doctype>`, `<head>`, or `<script>`. Server-
 
 ```ts
 import { html } from '@lit-labs/ssr';                 // server-only html — NOT lit's
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { TemplateResult } from 'lit';
 
 export interface PageMeta {
@@ -23,6 +24,14 @@ export interface PageMeta {
 const safeJson = (data: unknown) =>
   JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
+// CRITICAL: template bindings are HTML-escaped even inside <script> — and
+// browsers/crawlers do NOT entity-decode script content, so a plain
+// ${safeJson(data)} binding emits broken &quot;-riddled JSON. Emit the whole
+// script element as raw HTML. This is the app's ONE audited unsafeHTML call
+// site — injection-safe because safeJson output contains no '<'.
+const jsonScript = (attrs: string, data: unknown) =>
+  unsafeHTML(`<script ${attrs}>${safeJson(data)}</script>`);
+
 export const document = (meta: PageMeta, body: TemplateResult, data: unknown) => html`
   <!doctype html>
   <html lang="en">
@@ -33,12 +42,12 @@ export const document = (meta: PageMeta, body: TemplateResult, data: unknown) =>
       <meta name="description" content=${meta.description}>
       ${meta.canonical ? html`<link rel="canonical" href=${meta.canonical}>` : ''}
       ${Object.entries(meta.og ?? {}).map(([k, v]) => html`<meta property="og:${k}" content=${v}>`)}
-      ${meta.jsonLd ? html`<script type="application/ld+json">${safeJson(meta.jsonLd)}</script>` : ''}
+      ${meta.jsonLd ? jsonScript('type="application/ld+json"', meta.jsonLd) : ''}
       <style>:not(:defined) { visibility: hidden; }</style>
     </head>
     <body>
       ${body}
-      <script type="application/json" id="__DATA__">${safeJson(data)}</script>
+      ${jsonScript('type="application/json" id="__DATA__"', data)}
       <script type="module" src="/assets/entry-client.js"></script>
     </body>
   </html>

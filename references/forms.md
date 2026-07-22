@@ -41,9 +41,21 @@ export class AppInput extends LitElement {
   // Form lifecycle callbacks
   formResetCallback() { this.value = ''; }
   formDisabledCallback(disabled: boolean) { this.toggleAttribute('data-disabled', disabled); }
-  formStateRestoreCallback(state: string) { this.value = state; }  // bfcache/autofill restore
+  formStateRestoreCallback(state: unknown) {           // spec: File | string | FormData | null
+    if (typeof state === 'string') this.value = state; // bfcache/autofill restore
+  }
 }
 ```
+
+**Anchor timing:** the validation anchor (`this.#input`) is `undefined` until first render — a submit before any property change would report validity with no anchor. Re-sync once after first render:
+
+```ts
+firstUpdated() { this.requestUpdate('value'); }  // or re-run the setValidity block in updated()
+```
+
+(Client-only lifecycle like `updated()` is also a legitimate home for anchor-dependent validity — it never runs on the server, so no `isServer` guard needed.)
+
+**Reflected FACE properties:** pair `reflect: true` with `useDefault: true` (Lit 3.3+) on properties like `name` — otherwise the `''` default reflects as `name=""` on upgrade.
 
 Now `<form>` sees it natively: it appears in `FormData`, blocks submit when invalid, resets with the form, and `<label for>` / implicit labels work.
 

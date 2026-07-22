@@ -73,6 +73,7 @@ property set → hasChanged() → requestUpdate()
 ```
 
 - **Server executes only `constructor`, `willUpdate`, `render`** (plus `connectedCallback` if opted in). Never touch DOM or browser APIs in these three.
+- Typing note: `PropertyValues<this>` only covers **public** properties — `changed.has('_privateState')` is a type error for private `@state` fields. Fall back to untyped `PropertyValues` when checking private state keys.
 - Await children: `async getUpdateComplete() { await super.getUpdateComplete(); await this._child.updateComplete; return true; }`
 - Standard callbacks (`connectedCallback` etc.) must call `super.xxx()`.
 

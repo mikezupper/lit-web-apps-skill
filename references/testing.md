@@ -89,6 +89,12 @@ it('server-renders without touching the DOM', async () => {
 });
 ```
 
+Assertion trap: the renderer emits **both** the legacy `shadowroot` and final `shadowrootmode` attributes (`<template shadowroot="open" shadowrootmode="open">`) — assert on `'shadowrootmode="open"'` alone, never on the full `'<template shadowrootmode'` substring.
+
+If pages embed JSON (`__DATA__`, JSON-LD), also assert the emitted block contains no `&quot;` and round-trips through `JSON.parse` — this catches the binding-escapes-JSON bug (security.md).
+
+**Node-env tests are a first-class tier for the data layer.** Signals stores, services, and aggregation logic import `lit`/`@lit-labs/signals` cleanly in plain-Node Vitest (lit's node export conditions) — hundreds of assertions in ~250ms, no browser download. Structure state as testable modules and cover it here; reserve browser mode for actual DOM behavior.
+
 2. **Full hydration round-trip**: `@lit-labs/testing` provides `ssrFixture` (server-render → load in browser → hydrate) but is Web Test Runner-only. Options: keep a small WTR suite just for hydration smoke tests of the top pages, or approximate in Vitest by asserting the node-rendered HTML parses with DSD and the component hydrates via an e2e (Playwright) check. Either is acceptable; don't skip hydration coverage of the app shell.
 
 Use a Vitest **workspace** to keep the two environments separate: `projects: [{ test: { name: 'browser', browser: {...} } }, { test: { name: 'ssr', environment: 'node', include: ['src/**/*.ssr.test.ts'] } }]`.

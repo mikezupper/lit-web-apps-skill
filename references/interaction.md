@@ -42,6 +42,7 @@ render() {
 - `AnimateController` coordinates all `animate()`s in a host (global options, `disabled`, `onComplete`, staggering via per-item `delay`).
 - `id`/`inId` enable animating **between different elements** across renders ("magic move").
 - Pair with `keyed()` when an element must be treated as new for enter/exit.
+- Combining `out:` animations with `inId` magic-moves risks a visible double image (the old element fades while the new one flies). Use a fast, subtle `fadeOut` — or none — on magic-moved elements.
 
 ## View Transitions
 
@@ -66,8 +67,11 @@ Controller wrappers that connect observer lifecycles to the component lifecycle:
 import { ResizeController } from '@lit-labs/observers/resize-controller.js';
 
 class ChartPanel extends LitElement {
-  #size = new ResizeController(this, {});           // re-renders on host resize
-  render() { return html`<canvas width=${this.#size.borderBoxSize?.[0]?.inlineSize ?? 300}>`; }
+  // Results arrive via the callback option and land on .value
+  #size = new ResizeController(this, {
+    callback: (entries) => entries.at(-1)?.contentRect.width ?? 300,
+  });
+  render() { return html`<canvas width=${this.#size.value ?? 300}></canvas>`; }
 }
 ```
 

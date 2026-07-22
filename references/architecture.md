@@ -41,7 +41,7 @@ Decision rule: content/marketing → shape 1; personalized SSR pages with non-JS
 
 ## Tooling for large codebases
 
-- **`custom-elements.json`** via `@custom-elements-manifest/analyzer --litelement`: generated in each component package's build; powers editor completions, API docs, Storybook, and downstream tooling. Treat it as a build artifact and publish it.
+- **`custom-elements.json`** via `@custom-elements-manifest/analyzer`: generated in each component package's build; powers editor completions, API docs, Storybook, and downstream tooling. Treat it as a build artifact and publish it. Working invocation: `custom-elements-manifest analyze --litelement --globs "src/*.ts"` (npm script; the bin is `custom-elements-manifest`).
 - **lit-analyzer** (CI) + **ts-lit-plugin** (editor): type-checks bindings *inside* `html\`\`` — `.prop` types, attribute names, unknown tags. Non-negotiable in CI for large teams: it's the only thing type-checking your templates.
 - **eslint-plugin-lit + eslint-plugin-wc**: template hygiene rules (no legacy binding syntax, no invalid a11y patterns).
 - `HTMLElementTagNameMap` + `HTMLElementEventMap` declarations in every component file — this is what makes a 500-component codebase navigable.

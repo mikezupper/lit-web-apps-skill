@@ -32,7 +32,15 @@ const safeJson = (data: unknown) =>
   JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 ```
 
-`document.ts` uses this for `__DATA__` (see rendering-modes.md). The client's `JSON.parse` is unaffected.
+- **\u2026and must be emitted as raw HTML, not a binding.** Template bindings are HTML-escaped even in `<script>` context, and browsers/crawlers do not entity-decode script content \u2014 a plain `${safeJson(data)}` binding produces `&quot;`-riddled JSON that fails `JSON.parse` and invalidates JSON-LD. Emit the whole element through one audited `unsafeHTML` call (safe because `safeJson` output contains no `<`):
+
+```ts
+const jsonScript = (attrs: string, data: unknown) =>
+  unsafeHTML(`<script ${attrs}>${safeJson(data)}</script>`);
+// ${jsonScript('type="application/json" id="__DATA__"', data)}
+```
+
+Add a test asserting the emitted block contains no `&quot;` and round-trips through `JSON.parse` (see rendering-modes.md). The client's `JSON.parse` is unaffected by the `<` escapes.
 
 - Server-only templates escape interpolations like normal Lit templates — but anything concatenated *outside* a template (headers, redirects) follows normal injection rules.
 - Never render secrets into HTML or `__DATA__`; the render service should receive only view data from the API layer (architecture.md's service boundary is also the data-minimization boundary).
