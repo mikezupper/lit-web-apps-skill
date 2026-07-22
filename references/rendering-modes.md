@@ -54,7 +54,7 @@ export const document = (meta: PageMeta, body: TemplateResult, data: unknown) =>
 `;
 ```
 
-Server-only templates cannot carry event handlers or property bindings and are never hydrated — they're the static shell around the hydratable app template (which uses regular `lit` `html`).
+Server-only templates cannot carry event handlers or property bindings and are never hydrated — they're the static shell around the hydratable app template (which uses regular `lit` `html`). And note the `unsafeHTML` above: it is load-bearing, not style — `${safeJson(data)}` written directly inside `<script>` renders `&quot;`-escaped JSON that fails to parse on the client.
 
 ## SSR: streaming per request (src/entry-server.ts)
 
@@ -113,6 +113,8 @@ Output is plain HTML+DSD: serve from a CDN, nginx, or a Go/Rust file server. Pag
 1. `import '@lit-labs/ssr-client/lit-element-hydrate-support.js'` — **before any `lit` import**. LitElement then detects it was server-rendered (DSD present) and hydrates instead of re-rendering.
 2. First client render must use the **same template + same data** as the server → seed state from `__DATA__` before importing components.
 3. Hydration is **top-down**: parents hydrate first (they may own children's property bindings).
+4. Top-down also means **a parent's `firstUpdated` fires while its children are still hydrating.** Mutating shared state (signals, context) there forces children to render *new* content mid-hydration — "Hydration value mismatch" plus duplicated DOM. Wait for the whole tree first; safe pattern in data-and-state.md § Client-only state.
+5. Bindings must match by *value class*, not just data: any part where the server rendered nothing/a string but the client's first render produces a `TemplateResult` (or vice versa) mismatches — the classic case is `@lit/task` (see data-and-state.md).
 
 ## Islands / lazy hydration (defer-hydration protocol)
 

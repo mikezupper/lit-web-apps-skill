@@ -138,6 +138,7 @@ declare global { interface HTMLElementEventMap { 'item-selected': CustomEvent<{ 
 - `static styles = css\`...\`` — constructable stylesheets, parsed once, shared across all instances. Fastest path; use it always.
 - `css` only interpolates other `css` results and numbers (injection-safe). `unsafeCSS()` for trusted constants only.
 - Scoping selectors: `:host`, `:host([attr])`, `::slotted(li)`.
+  - Slotted (light-DOM) children are reachable **only** via `::slotted()` — ordinary child/descendant combinators in shadow styles (`main > *`) match shadow children and silently skip slotted content. Classic symptom: a slotted page ignores the shell's grid placement (`main > * { grid-column: content }` needs a matching `slot::slotted(*) { grid-column: content }`).
 - **Theming contract** for a design system:
   - Inherited CSS custom properties pierce shadow roots: components consume `var(--app-surface, #fff)`; apps set tokens at `:root`.
   - Expose internals explicitly: `<div part="label">` → outside styles via `my-el::part(label)`.

@@ -120,6 +120,20 @@ class ProductList extends LitElement {
 
 `autoRun: false` + `.run()` for manual triggering (e.g. submit buttons).
 
+**SSR + Task hydration trap:** a Task never runs during server render — the server renders the **INITIAL** state (nothing, unless you provide `initial`). But by the client's first (hydrating) render the task is already **PENDING**. If those two render differently, hydration fails with "Hydration value mismatch". Give `initial` and `pending` the *same* template function:
+
+```ts
+#skeleton = () => html`<sk-list-skeleton></sk-list-skeleton>`;
+render() {
+  return this._products.render({
+    initial: this.#skeleton,   // server renders this…
+    pending: this.#skeleton,   // …client's first render matches it exactly
+    complete: (products) => html`…`,
+    error: (e) => html`…`,
+  });
+}
+```
+
 ## The SSR → client data-flow convention (load-bearing)
 
 Server render is synchronous — components cannot fetch. The pipeline is:
@@ -138,3 +152,33 @@ import('./app-shell.js');
 ```
 
 Rule of thumb: SSR data answers "what does first paint need?" — everything else is a client-side Task.
+
+## Client-only state (localStorage sessions, preferences) and hydration
+
+The server cannot see `localStorage` — it always renders the signed-out/default view. The first client render must match it **exactly**, so client-only state must NOT be read at module scope or restored during hydration:
+
+```ts
+// ❌ first client render sees the restored session → differs from server → mismatch + duplicated DOM
+export const session = signal<Session | null>(readFromLocalStorage());
+
+// ✅ start null on BOTH sides; restore after the WHOLE tree has hydrated
+export const session = signal<Session | null>(null);
+export function restoreSession() {
+  const raw = localStorage.getItem(KEY);
+  if (raw !== null) session.set(JSON.parse(raw));
+}
+```
+
+And "after hydration" means the whole tree, not just the shell: hydration is top-down, so the shell's `firstUpdated` fires while its children are still hydrating — mutating a shared signal there corrupts *their* hydration. Await the signal-reading children first:
+
+```ts
+// app-shell.ts
+override async firstUpdated() {
+  const slotted = this.shadowRoot?.querySelector('slot')?.assignedElements() ?? [];
+  const children = [...this.shadowRoot!.querySelectorAll('nav-bar, cart-drawer'), ...slotted];
+  await Promise.all(children.map((el) => (el as Partial<LitElement>).updateComplete ?? Promise.resolve()));
+  restoreSession();               // now the reactive path re-renders them normally
+}
+```
+
+Symptom key: "Hydration value mismatch: Unexpected TemplateResult rendered to part" + doubled UI (e.g. two headers, one signed-in and one signed-out) = some state diverged between the server render and the first client render. Find what was restored too early.
