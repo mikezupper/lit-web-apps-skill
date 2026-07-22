@@ -30,7 +30,7 @@ Also available as `<lit-virtualizer>` element; grid + flow layouts; `scroller` m
 ## Loading strategy
 
 - **Route-level splitting is the default** (router `enter()` → dynamic import). Vite chunks automatically.
-- Below-the-fold / interaction-gated components: render the tag, import the definition on IntersectionObserver/interaction, exactly like the islands pattern (rendering-modes.md). `:not(:defined) { visibility: hidden }` or skeleton styles prevent FOUC; `customElements.whenDefined('x-el')` when code must wait.
+- Below-the-fold / interaction-gated components: render the tag, import the definition on IntersectionObserver/interaction, exactly like the islands pattern (rendering-modes.md). Scoped `x-el:not(:defined) { visibility: hidden }` or skeleton styles prevent FOUC (blanket `:not(:defined)` rules hide prerendered DSD content permanently — scope to client-rendered tags only); `customElements.whenDefined('x-el')` when code must wait.
 - Preload the next likely route on hover/visible links: `link.addEventListener('pointerenter', () => route.enter?.(), { once: true })`.
 - SSG + deferred islands is the fastest page shape this stack produces — static HTML paint, zero JS until an island wakes.
 

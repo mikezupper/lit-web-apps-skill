@@ -142,8 +142,10 @@ For `csr`-only apps, drop the hydrate-support import entirely.
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      /* avoid FOUC while lazy component definitions load */
-      :not(:defined) { visibility: hidden; }
+      /* FOUC guard for CLIENT-rendered roots only — scoped, never blanket:
+         a blanket :not(:defined){visibility:hidden} permanently hides
+         SSR/SSG-prerendered elements whose definitions never ship. */
+      app-shell:not(:defined) { visibility: hidden; }
     </style>
   </head>
   <body>

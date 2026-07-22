@@ -43,7 +43,9 @@ export const document = (meta: PageMeta, body: TemplateResult, data: unknown) =>
       ${meta.canonical ? html`<link rel="canonical" href=${meta.canonical}>` : ''}
       ${Object.entries(meta.og ?? {}).map(([k, v]) => html`<meta property="og:${k}" content=${v}>`)}
       ${meta.jsonLd ? jsonScript('type="application/ld+json"', meta.jsonLd) : ''}
-      <style>:not(:defined) { visibility: hidden; }</style>
+      <!-- FOUC guards must be SCOPED to client-rendered tags. A blanket
+           :not(:defined){visibility:hidden} permanently hides every
+           prerendered page whose definition never ships to the client. -->
     </head>
     <body>
       ${body}

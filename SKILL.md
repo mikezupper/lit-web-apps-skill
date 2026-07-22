@@ -39,7 +39,7 @@ Lit is the entire framework. Every component is a standard custom element; the p
 5. **State has a strict ladder.** Component-local → reactive properties. Async fetch → `@lit/task`. Cross-tree services/theme/session → `@lit/context`. Shared reactive app state → signals. Never prop-drill what context should carry; never put local state in a signal.
 6. **Immutability for reactive data.** Mutating an array/object bound to a reactive property does not trigger updates. Reassign (`this.items = [...this.items, x]`) or call `this.requestUpdate()` deliberately.
 7. **Compute derived state in `willUpdate()`**, never in `render()`. Keep `render()` a pure function of properties/signals.
-8. **Code-split by route.** Custom elements upgrade lazily by design: render `<my-page>` markup immediately, `import('./my-page.js')` in the route's `enter()`. Style pending elements with `:not(:defined)`.
+8. **Code-split by route.** Custom elements upgrade lazily by design: render `<my-page>` markup immediately, `import('./my-page.js')` in the route's `enter()`. FOUC-guard pending CLIENT-rendered elements with a **scoped** rule (`my-page:not(:defined) { visibility: hidden }`). NEVER use blanket `:not(:defined) { visibility: hidden }` in an SSR/SSG app — prerendered pages are fully painted via DSD but their definitions intentionally never ship, so a blanket rule hides the entire site permanently.
 9. **Styles live in `static styles = css\`...\``** (constructable stylesheets, shared across instances). Theme through inherited CSS custom properties and `::part()`. Never per-instance `<style>` tags.
 10. **Test in a real browser, always.** Shadow DOM + custom elements need it. `await el.updateComplete` before every assertion. No jsdom/happy-dom.
 

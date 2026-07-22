@@ -52,7 +52,7 @@ export function matchRoute(url: URL) {
 }
 ```
 
-`enter()` is the code-splitting seam: the page element's module loads only when its route activates. The server imports all page modules up front; the client loads them on demand. Rendering `<product-page>` before its definition loads is fine — custom elements upgrade in place (hide with `:not(:defined)`).
+`enter()` is the code-splitting seam: the page element's module loads only when its route activates. The server imports all page modules up front; the client loads them on demand. Rendering `<product-page>` before its definition loads is fine — custom elements upgrade in place (FOUC-guard with a scoped `product-page:not(:defined)` rule; never blanket).
 
 ## Router controller (src/router.ts)
 
