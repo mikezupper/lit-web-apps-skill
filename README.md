@@ -11,7 +11,7 @@
 [![Web Components](https://img.shields.io/badge/Web%20Components-standards--based-29abe2?logo=webcomponentsdotorg&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Web_components)
 [![DSD](https://img.shields.io/badge/Declarative%20Shadow%20DOM-Baseline%202024-1a73e8)](https://web.dev/articles/declarative-shadow-dom)
 [![Meta-frameworks](https://img.shields.io/badge/meta--frameworks-0-success)](https://lit.dev/)
-[![License: MIT](https://img.shields.io/github/license/mikezupper/lit-web-apps-skill?color=blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-CC_BY_4.0-lightgrey)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/mikezupper/lit-web-apps-skill)](https://github.com/mikezupper/lit-web-apps-skill/commits/main)
 [![Repo stars](https://img.shields.io/github/stars/mikezupper/lit-web-apps-skill?style=flat&logo=github)](https://github.com/mikezupper/lit-web-apps-skill/stargazers)
 [![Skill audit](https://img.shields.io/badge/last%20research%20audit-2026--07-8a2be2)](#keeping-the-skill-updated)
@@ -136,3 +136,7 @@ Run this prompt against the skill directory:
 ## Primary sources
 
 [lit.dev docs](https://lit.dev/docs/) · [Labs status](https://lit.dev/docs/libraries/labs/) · [SSR](https://lit.dev/docs/ssr/overview/) · [Templates](https://lit.dev/docs/templates/overview/) · [Composition](https://lit.dev/docs/composition/overview/) · [Context](https://lit.dev/docs/data/context/) · [Signals](https://lit.dev/docs/data/signals/) · [Tools](https://lit.dev/docs/tools/overview/) · [Localization](https://lit.dev/docs/localization/overview/) · [lit/lit monorepo](https://github.com/lit/lit/) · [Lit blog](https://lit.dev/blog/) · [Vitest browser mode](https://vitest.dev/guide/browser/) · [web.dev DSD](https://web.dev/articles/declarative-shadow-dom)
+
+## License
+
+Text and markup licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) © 2026 Mike Zupper.
