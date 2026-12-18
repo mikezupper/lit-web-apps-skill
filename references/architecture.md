@@ -50,6 +50,6 @@ Decision rule: content/marketing → shape 1; personalized SSR pages with non-JS
 
 - Tag-name prefix per package (`org-button`, `admin-user-table`) — custom element names are a global namespace.
 - One element per file; file name = tag name; side-effect `@customElement` registration in the same file; import the file, use the tag.
-- If two independently-versioned apps share a page (micro-frontends), registry collisions are the failure mode: keep shared components in one versioned package, or adopt `@lit-labs/scoped-registry-mixin` (nearing graduation) where true isolation is required.
+- If two independently-versioned apps share a page (micro-frontends), registry collisions are the failure mode: keep shared components in one versioned package, or use scoped custom element registries where true isolation is required. The platform feature is Baseline newly available since 2026-10 (Chrome 146, Firefox 159, Safari 26); `@lit-labs/scoped-registry-mixin` (still Labs, unchanged since 2025-02) is the Lit-side wrapper — check its browser/polyfill requirements before adopting.
 - Events are the public API surface as much as properties: name them like DOM events (`lowercase-kebab`), always `bubbles: true, composed: true` for app-level events, document `detail` types.
 - No component reaches into another's shadow root. Ever. If you need it, the child is missing a property, event, or part.

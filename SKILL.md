@@ -14,16 +14,16 @@ Lit is the entire framework. Every component is a standard custom element; the p
 | Concern | Choice | Status |
 |---|---|---|
 | Components | `lit` ^3.3.0 | Stable |
-| Language | TypeScript strict, **experimental decorators** | Official recommendation |
+| Language | TypeScript `^6` strict, **experimental decorators** | Official recommendation. Stay on 6: TypeScript 7 removed the JS compiler API and crashes `lit-analyzer` (references/project-setup.md) |
 | Local state | Reactive properties (`@property`, `@state`) | Stable |
 | Shared/app state | `@lit-labs/signals` (TC39 Signals polyfill) | Labs — API tracks the TC39 proposal |
 | Services / DI | `@lit/context` | Graduated, stable |
 | Async data | `@lit/task` | Graduated, stable |
 | SSR / SSG | `@lit-labs/ssr` + `@lit-labs/ssr-client` | Labs — production-used, actively developed |
-| Server | Hono (`@hono/node-server`) — thin, stateless render layer | See references/architecture.md for Rust/Go backends |
+| Server | Hono 5 (`@hono/node-server` 2, Node ≥ 22.12) — thin, stateless render layer | See references/architecture.md for Rust/Go backends |
 | Routing | Hand-rolled reactive controller on **URLPattern + Navigation API** | Platform-native; canonical code in references/routing.md |
-| Build/dev | Vite (official `lit-ts` template lineage) | Stable |
-| Testing | Vitest 4 browser mode (Playwright provider) + `@open-wc/testing` | Stable |
+| Build/dev | Vite 8 (Rolldown + Oxc; official `lit-ts` template lineage) | Stable |
+| Testing | Vitest 5 browser mode (`@vitest/browser-playwright` provider) + `@open-wc/testing` | Stable |
 | i18n | `@lit/localize` | Stable |
 | Large lists | `@lit-labs/virtualizer` | Labs |
 | Forms | Form-associated custom elements via `ElementInternals` | Platform-native |

@@ -20,22 +20,30 @@
     "@lit-labs/signals": "^0.3.0",
     "@lit-labs/ssr": "^4.1.0",
     "@lit-labs/ssr-client": "^1.1.8",
-    "hono": "latest",
-    "@hono/node-server": "latest"
+    "hono": "^5",
+    "@hono/node-server": "^2"
   },
   "devDependencies": {
-    "vite": "latest",
-    "vitest": "^4",
-    "@vitest/browser": "^4",
-    "playwright": "latest",
-    "@open-wc/testing": "latest",
-    "typescript": "^5.5",
-    "tsx": "latest",
-    "lit-analyzer": "latest",
-    "eslint-plugin-lit": "latest"
-  }
+    "vite": "^8",
+    "vitest": "^5",
+    "@vitest/browser-playwright": "^5",
+    "playwright": "^1",
+    "@open-wc/testing": "^5",
+    "typescript": "^6",
+    "@types/node": "^24",
+    "tsx": "^4",
+    "lit-analyzer": "^2",
+    "eslint-plugin-lit": "^2"
+  },
+  "engines": { "node": ">=22.12" }
 }
 ```
+
+Pin majors explicitly — never `"latest"`. A floating pin silently moved fresh scaffolds across the Hono 4 → 5 breaking release.
+
+- **Node ≥ 22.12** is the floor: Hono 5 is ESM-only and Vitest 5 requires it.
+- **`@types/node` stays on `^24`.** `@lit-labs/ssr` 4.1.0 declares a peer range of `@types/node` `>=20 <25`, so `^25`/`^26` fails `npm install` with ERESOLVE. The range is already widened on lit `main`; lift this pin at the next `@lit-labs/ssr` release.
+- **TypeScript stays on `^6`.** TypeScript 7 (the native compiler) no longer ships the JS compiler API, so `lit-analyzer` 2.x crashes on startup (`Cannot read properties of undefined (reading 'Latest')`). `ts-lit-plugin` wraps lit-analyzer and `@lit-labs/compiler` pins `typescript ~5.9`, so expect both to be affected too. The tsconfig below type-checks cleanly under both 6 and 7, so moving to 7 later is a one-line bump once lit-analyzer supports it. A team that insists on 7 today must drop `lit-analyzer` from the `lint` script and loses template type-checking.
 
 Run `npm ls signal-polyfill` after install — **exactly one copy** must exist or the signal graph partitions (`npm dedupe` fixes it).
 
@@ -59,7 +67,7 @@ Run `npm ls signal-polyfill` after install — **exactly one copy** must exist o
 
 Why: Lit officially recommends experimental decorators for production (smaller emitted code than TC39 standard decorators, no `accessor` keyword needed). `useDefineForClassFields: false` is critical with ES2022+ targets — "define" semantics make class fields shadow Lit's generated reactive accessors, silently killing reactivity.
 
-(If a team mandates standard decorators: TS 5.2+, flip both flags, and every decorated field needs `accessor`: `@property() accessor name = ''`. Do not mix modes.)
+(If a team mandates standard decorators: flip both flags, and every decorated field needs `accessor`: `@property() accessor name = ''`. Vite 8's Oxc transformer does not lower standard decorators, so add `@rolldown/plugin-babel` + `@babel/plugin-proposal-decorators` (version `2023-11`). Do not mix modes.)
 
 ## vite.config.ts
 
@@ -159,6 +167,7 @@ In SSR/SSG, this file is replaced by the server-only document template (`src/doc
 
 ## Production build notes
 
-- `vite build` (Rollup underneath) matches Lit's official production guidance: bundle, Terser-class minification, modern output, asset hashing.
+- `vite build` (Vite 8: Rolldown bundler, Oxc transforms and minifier) matches Lit's official production guidance: bundle, minify, modern output, asset hashing. Oxc handles TypeScript experimental decorators from the tsconfig flags above — no plugin needed. (It does not lower *standard* decorators; that path needs Babel or SWC.)
+- Vite 8 renamed `build.rollupOptions` to `build.rolldownOptions` (the old name still works but is deprecated), and the object form of `manualChunks` is gone.
 - Optional micro-optimization: minify HTML inside `html\`\`` literals with `@lit-labs/rollup-plugin-minify-html-literals` (standard minifiers skip template strings).
-- Optional (measurable wins on template-heavy apps): `@lit-labs/compiler` precompiles templates at build time — up to ~45% faster first render, ~+5% bundle. Rollup/production only, does not run in Vite dev. See references/performance.md.
+- Optional (measurable wins on template-heavy apps): `@lit-labs/compiler` precompiles templates at build time — up to ~45% faster first render, ~+5% bundle. Production only, does not run in Vite dev, and it pins `typescript ~5.9`. See references/performance.md.

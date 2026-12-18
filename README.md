@@ -7,14 +7,14 @@
 [![@lit-labs/signals](https://img.shields.io/npm/v/@lit-labs/signals?label=%40lit-labs%2Fsignals&color=f9a825)](https://www.npmjs.com/package/@lit-labs/signals)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-build%20%2B%20SSR-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Vitest](https://img.shields.io/badge/Vitest%204-browser%20mode-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev/guide/browser/)
+[![Vitest](https://img.shields.io/badge/Vitest%205-browser%20mode-6e9f18?logo=vitest&logoColor=white)](https://vitest.dev/guide/browser/)
 [![Web Components](https://img.shields.io/badge/Web%20Components-standards--based-29abe2?logo=webcomponentsdotorg&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Web_components)
-[![DSD](https://img.shields.io/badge/Declarative%20Shadow%20DOM-Baseline%202024-1a73e8)](https://web.dev/articles/declarative-shadow-dom)
+[![DSD](https://img.shields.io/badge/Declarative%20Shadow%20DOM-Baseline%20widely%20available-1a73e8)](https://web.dev/articles/declarative-shadow-dom)
 [![Meta-frameworks](https://img.shields.io/badge/meta--frameworks-0-success)](https://lit.dev/)
 [![License](https://img.shields.io/badge/license-CC_BY_4.0-lightgrey)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/mikezupper/lit-web-apps-skill)](https://github.com/mikezupper/lit-web-apps-skill/commits/main)
 [![Repo stars](https://img.shields.io/github/stars/mikezupper/lit-web-apps-skill?style=flat&logo=github)](https://github.com/mikezupper/lit-web-apps-skill/stargazers)
-[![Skill audit](https://img.shields.io/badge/last%20research%20audit-2026--07-8a2be2)](#keeping-the-skill-updated)
+[![Skill audit](https://img.shields.io/badge/last%20research%20audit-2026--12-8a2be2)](CHANGELOG.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/mikezupper/lit-web-apps-skill/pulls)
 
 > Blue badges track stable graduated packages live from npm; yellow badges track `@lit-labs` packages this skill knowingly depends on — if a labs badge's major version jumps, trigger the [maintenance playbook](#keeping-the-skill-updated).
@@ -28,7 +28,7 @@
 For a decade, "building a web app" has meant adopting a framework's private universe: a virtual DOM, a proprietary component model, a meta-framework for SSR, a portal system, a form library, an animation library, and a migration treadmill. Meanwhile the platform quietly shipped the real thing:
 
 - **Custom elements + shadow DOM** — a native component model with real encapsulation
-- **Declarative Shadow DOM** (Baseline 2024) — server-rendered components that paint with **zero JavaScript**
+- **Declarative Shadow DOM** (Baseline widely available) — server-rendered components that paint with **zero JavaScript**
 - **URLPattern + Navigation API** — native routing primitives
 - **TC39 Signals** (polyfilled today) — a standards-track reactivity model
 - **ElementInternals** — native form participation and validation
@@ -50,7 +50,7 @@ An [Agent Skill](https://docs.claude.com/en/docs/claude-code/skills): a `SKILL.m
 | `data-and-state.md` | Signals / context / task ladder; the SSR→client data-flow convention |
 | `rendering-modes.md` | SSR streaming, SSG prerendering, hydration, `defer-hydration` islands, SEO |
 | `routing.md` | Canonical URLPattern + Navigation API router controller (isomorphic) |
-| `testing.md` | Vitest 4 browser mode, fixtures, shadow DOM assertions, a11y, SSR tests |
+| `testing.md` | Vitest 5 browser mode, fixtures, shadow DOM assertions, a11y, SSR tests |
 | `performance.md` | Perf directives, virtualizer, template compiler, loading strategy |
 | `localization.md` | `@lit/localize` runtime vs transform modes, XLIFF workflow |
 | `architecture.md` | Layering, monorepos, design systems, Rust/Go backend integration |
@@ -60,7 +60,7 @@ An [Agent Skill](https://docs.claude.com/en/docs/claude-code/skills): a `SKILL.m
 
 ## Approach
 
-1. **Research-pinned, not vibes-pinned.** Every choice was made against a dated audit of lit.dev docs, the lit monorepo, npm registry state, and labs graduation status (last audit: **2026-07**). Choices are recorded as a table in `SKILL.md` so agents don't relitigate them mid-task.
+1. **Research-pinned, not vibes-pinned.** Every choice was made against a dated audit of lit.dev docs, the lit monorepo, npm registry state, and labs graduation status (last audit: **2026-12**; every audit is logged in [CHANGELOG.md](CHANGELOG.md)). Choices are recorded as a table in `SKILL.md` so agents don't relitigate them mid-task.
 2. **One pipeline, three rendering modes.** `@lit-labs/ssr` renders templates to HTML with Declarative Shadow DOM. Run it per-request → **SSR**. Run it at build time over the route table → **SSG**. Skip it → **CSR**. Each route declares its mode; same components everywhere.
 3. **Platform over packages.** Routing is ~100 lines over URLPattern + Navigation API. Overlays use the top layer. Forms use ElementInternals. Animation starts with View Transitions. A dependency must beat the platform, not merely wrap it.
 4. **Signals-forward state.** Shared state uses `@lit-labs/signals` — a bet on the TC39 standard, not on a store vendor. The stable tier (`@lit/context` for services, `@lit/task` for async) carries everything else.
@@ -103,13 +103,13 @@ The frontmatter `description` triggers automatic loading whenever a task involve
 
 ## Keeping the skill updated
 
-The skill is a **dated snapshot** (2026-07) of a moving ecosystem. It stays trustworthy through a quarterly audit, not through hope.
+The skill is a **dated snapshot** (2026-12) of a moving ecosystem. It stays trustworthy through a quarterly audit, not through hope. Each audit's findings and the edits they caused are recorded in [CHANGELOG.md](CHANGELOG.md), newest first.
 
 ### Quarterly playbook (~30 min, agent-executable)
 
 Run this prompt against the skill directory:
 
-> Audit `lit-web-apps/` against current reality: (1) check npm for major/minor bumps of every package pinned in SKILL.md and project-setup.md; (2) fetch https://lit.dev/docs/libraries/labs/ and diff graduation statuses against the skill's stack table; (3) scan https://lit.dev/blog/ and the lit monorepo changelogs since the last-audit date; (4) check the watch list below; (5) propose edits as a diff, update the last-audit badge date.
+> Audit `lit-web-apps/` against current reality: (1) check npm for major/minor bumps of every package pinned in SKILL.md and project-setup.md; (2) fetch https://lit.dev/docs/libraries/labs/ and diff graduation statuses against the skill's stack table; (3) scan https://lit.dev/blog/ and the lit monorepo changelogs since the last-audit date; (4) check the watch list below and the Baseline status of the platform APIs the skill relies on; (5) smoke-test the snippets by bumping an app from lit-web-apps-examples to the latest versions and running its typecheck, build and tests; (6) propose edits as a diff, update the last-audit badge date; (7) add a dated entry at the top of CHANGELOG.md using its template — what changed upstream, what was edited, how it was verified, what is still open.
 
 ### Watch list — changes that trigger rewrites
 
@@ -121,14 +121,19 @@ Run this prompt against the skill directory:
 | Official Lit Vite SSR integration ships | Replace the hand-rolled `server/dev.ts` wiring in project-setup.md |
 | A first-party router graduates | Re-evaluate against the URLPattern controller in routing.md |
 | `@lit-labs/forms` stabilizes (currently 0.1.x) | Evaluate as the form-binding layer in forms.md |
-| Navigation API reaches Baseline (Safari/Firefox) | Delete the click/popstate fallback from the router |
+| Navigation API becomes Baseline *widely* available (newly available since 2026-01; widely ≈ 2028-07) | Delete the click/popstate fallback from the router |
+| `lit-analyzer` / `ts-lit-plugin` support TypeScript 7 (native compiler, no JS API) | Bump the `typescript` pin from `^6` to `^7`; drop the caveat in project-setup.md |
+| `@lit-labs/ssr` release after 4.1.0 | Picks up the `</style` escaping fix (lit/lit#5459), `CSSStyleSheet` serialization and the wider `@types/node` peer range (lift the `^24` pin in project-setup.md); drop the `unsafeCSS` SSR warning in security.md. If lit/lit#5455 has landed, document `RenderInfo.nonce` and drop the `'unsafe-inline'` style-src note |
+| `lit` 3.4 (`partMap` directive, merged on main) | Add `partMap` to the directive table in templating.md and the theming section of components.md |
+| `@lit-labs/ssr-client` fix for async directives under hydrate support (lit/lit#5438) | Until released, `ref()` callbacks do not re-fire on disconnect/reconnect in hydrated elements — note or remove the caveat |
 | Lazy-hydration mixin ships (lit/lit#4822) | Replace the manual `defer-hydration` island wiring |
 | `@lit-labs/compiler` matures / gains Vite support | Promote from optional to default in the build pipeline |
 | Lit 4.x | Full audit — breaking-change review across every reference file |
 
 ### Update rules
 
-- **Every audit updates the badge date** — a stale badge is the signal that the whole skill is suspect.
+- **Every audit updates the badge date and adds a CHANGELOG.md entry** — even a "nothing changed" audit gets one. A stale badge is the signal that the whole skill is suspect.
+- No `"latest"` pins in scaffold snippets: tooling pins a major (`^5`), so a breaking release shows up in an audit instead of in a user's fresh install.
 - Version pins: stable packages float on caret; labs packages pin minor and only bump after reading the changelog.
 - New content follows the existing split: rules → `SKILL.md`, depth → `references/*.md`, and nothing exceeds the platform-first principle without a measured justification.
 - Deliberate exclusions stay excluded unless scope changes: `@lit/react` and all framework wrappers, `@lit-labs/preact-signals`, `@lit-labs/nextjs`, Eleventy/Rocket integrations (this skill owns its own SSG), Web Test Runner as the primary runner (kept only as the optional hydration-test escape hatch).

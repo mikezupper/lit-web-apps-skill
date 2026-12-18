@@ -20,7 +20,8 @@ open() { this.#dialog.value?.showModal(); }   // modal: inert background, focus 
 
 - `popover` (auto) for menus/tooltips/toasts: light-dismiss + esc for free; `popover="manual"` for persistent toasts.
 - `<dialog>.showModal()` for modals: native focus trapping, `::backdrop` styling, `closedby="any"` for light-dismiss.
-- Position anchored overlays with **CSS anchor positioning** (`anchor-name` / `position-anchor` / `position-area`) where supported; fallback to manual positioning in `updated()` with a ResizeObserver.
+- Position anchored overlays with **CSS anchor positioning** (`anchor-name` / `position-anchor` / `position-area`) — Baseline newly available since 2026-12 (Chrome 157, Firefox 162, Safari 27). For older browsers, fall back to manual positioning in `updated()` with a ResizeObserver.
+- `closedby` on `<dialog>` is likewise only just Baseline (2026-12, Safari 27.3) — keep an explicit close button.
 
 ## Motion — @lit-labs/motion (Labs, 1.1.0)
 
@@ -57,7 +58,7 @@ async #show(url: URL) {
 }
 ```
 
-Name persistent elements (`view-transition-name: hero`) for morph effects between pages; style with `::view-transition-old/new(...)`. Works with shadow DOM. Cross-document view transitions (`@view-transition { navigation: auto }`) cover SSG/MPA page-to-page transitions with zero JS.
+Name persistent elements (`view-transition-name: hero`) for morph effects between pages; style with `::view-transition-old/new(...)`. Works with shadow DOM. Cross-document view transitions (`@view-transition { navigation: auto }`) cover SSG/MPA page-to-page transitions with zero JS — Baseline newly available since 2026-12 (Firefox 162), and a harmless no-op elsewhere.
 
 ## Observers — @lit-labs/observers (Labs, 2.1.0)
 
@@ -81,7 +82,7 @@ For pure visual response to size, prefer **CSS container queries** over ResizeCo
 
 ## Scroll & misc platform wins
 
-- Scroll-driven animations (`animation-timeline: scroll()/view()`) replace scroll-listener effects — zero JS, compositor-run.
+- Scroll-driven animations (`animation-timeline: scroll()/view()`) replace scroll-listener effects — zero JS, compositor-run. Baseline newly available since 2026-10.
 - `content-visibility: auto` on long page sections defers rendering cost without virtualization.
-- `<details>`/`popover`/`command`+`commandfor` (where available) before writing accordion/menu JS.
+- `<details>`/`popover`/`command`+`commandfor` (Baseline since 2025-12) before writing accordion/menu JS.
 - Drag/gesture logic → a reusable `GestureController` (pointer events + `setPointerCapture`) rather than a library.
