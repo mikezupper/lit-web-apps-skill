@@ -8,7 +8,7 @@ Lit is safe by default: template strings are parsed as HTML **once, without data
 |---|---|
 | `unsafeHTML` / `unsafeSVG` | Never user- or API-supplied content. If rendering user markdown/rich text, sanitize first (DOMPurify) and wrap the sanitizer in one audited helper — no raw `unsafeHTML` calls at call sites. |
 | `unsafeStatic` / `literal` | Compile-time constants only. `unsafeStatic(userValue)` is direct HTML injection. |
-| `unsafeCSS` | Trusted constants only (CSS exfiltration is real). |
+| `unsafeCSS` | Trusted constants only (CSS exfiltration is real). Under SSR it is also a **markup** sink: `@lit-labs/ssr` ≤ 4.1.0 writes static styles into `<style>` unescaped, so a value containing `</style>` closes the element and the rest parses as HTML. Fixed on lit `main` (lit/lit#5459), unreleased as of 2026-12. |
 | `.innerHTML`, `insertAdjacentHTML` | Don't. Use templates. |
 
 Grep-able invariant for CI: `unsafeHTML(` appears only in `src/lib/sanitized-html.ts`.
@@ -44,7 +44,7 @@ Add a test asserting the emitted block contains no `&quot;` and round-trips thro
 
 - Server-only templates escape interpolations like normal Lit templates — but anything concatenated *outside* a template (headers, redirects) follows normal injection rules.
 - Never render secrets into HTML or `__DATA__`; the render service should receive only view data from the API layer (architecture.md's service boundary is also the data-minimization boundary).
-- Streaming + CSP nonces: generate the nonce per request in the route handler and pass it into the document template for the entry `<script>` tag.
+- Streaming + CSP nonces: generate the nonce per request in the route handler and pass it into the document template for the entry `<script>` tag. The `<style>` tags `@lit-labs/ssr` emits inside each declarative shadow root cannot carry a nonce yet (open PR lit/lit#5455), so a nonce-only `style-src` blocks SSR component styles — until that ships, `style-src` needs `'unsafe-inline'` for SSR/SSG pages.
 
 ## App-level checklist
 

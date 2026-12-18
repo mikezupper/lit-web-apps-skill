@@ -1,6 +1,6 @@
 # Rendering Modes: SSR, SSG, CSR — one pipeline
 
-`@lit-labs/ssr` renders Lit templates to HTML with **Declarative Shadow DOM** (`<template shadowrootmode="open">`). DSD is Baseline across all browsers (Chrome/Edge 111+, Safari 16.4+, Firefox 123+) — server-rendered pages paint fully **with zero JavaScript**. That single fact powers all three modes:
+`@lit-labs/ssr` renders Lit templates to HTML with **Declarative Shadow DOM** (`<template shadowrootmode="open">`). DSD is Baseline widely available since 2026-08 (Chrome/Edge 111+, Safari 16.4+, Firefox 123+) — server-rendered pages paint fully **with zero JavaScript**. That single fact powers all three modes:
 
 - **SSR** — run `render()` per request, stream it. Personalized + SEO.
 - **SSG** — run the *same* `render()` at build time over the route table, write `.html` files. Content/marketing/docs — crawlable, CDN-servable, no JS runtime in prod.

@@ -123,4 +123,4 @@ export class AppShell extends LitElement {
 - Nested routing: a page component instantiates its own `Router`-like `Routes` sub-controller against a sub-table, matching on the remainder. Keep it flat until genuinely needed.
 - 404: server returns a rendered not-found page with status 404; client `#show` falls through to a not-found template.
 - View transitions: wrap `this.host.requestUpdate()` in `document.startViewTransition()` when available — free animated navigation.
-- URLPattern is broadly available (Node 24+ has it too; polyfill `urlpattern-polyfill` only if targeting old runtimes).
+- URLPattern is Baseline since 2025-09 (Node 24+ has it too; polyfill `urlpattern-polyfill` only if targeting old runtimes). The Navigation API is Baseline *newly* available since 2026-01 (Firefox 147, Safari 26.2) — keep the click/popstate fallback until it is widely available (mid-2028).

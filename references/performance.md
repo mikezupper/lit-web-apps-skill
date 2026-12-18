@@ -36,7 +36,7 @@ Also available as `<lit-virtualizer>` element; grid + flow layouts; `scroller` m
 
 ## Build-time optimizations
 
-- **@lit-labs/compiler** (optional, Prototyping tier): TypeScript transformer that precompiles `html\`\`` templates into prepared `CompiledTemplate`s — measured up to ~45% faster first render, ~21% faster updates, ~+5% gzip. Rollup/production builds only (TS transformer via `@rollup/plugin-typescript`); does not run in Vite dev. Adopt when template-prep shows in first-render profiles.
+- **@lit-labs/compiler** (optional, Prototyping tier): TypeScript transformer that precompiles `html\`\`` templates into prepared `CompiledTemplate`s — measured up to ~45% faster first render, ~21% faster updates, ~+5% gzip. Production builds only (TS transformer via `@rollup/plugin-typescript`); does not run in Vite dev. It pins `typescript ~5.9` and needs the JS compiler API, so it cannot run on TypeScript 7. Adopt when template-prep shows in first-render profiles.
 - `@lit-labs/rollup-plugin-minify-html-literals` — standard minifiers skip HTML inside template strings.
 - Ship modern (ES2021+): Lit publishes modern code; don't down-compile.
 - Lit dev/prod dual builds resolve automatically via export conditions (Vite dev → `development` condition with warnings; build → minified prod).
